@@ -342,11 +342,11 @@ def layer_color256(color_index, theme):
 def _build_themes():
     """THEMES 상수를 만든다 - 대표색(swatch)은 실제 렌더 공식으로 미리 계산해 둔다."""
     themes = [
-        {"name": "무지개", "kind": "rainbow", "hue": None},
-        {"name": "초록", "kind": "mono", "hue": 120.0},
-        {"name": "빨강", "kind": "mono", "hue": 5.0},
-        {"name": "파랑", "kind": "mono", "hue": 215.0},
-        {"name": "보라", "kind": "mono", "hue": 285.0},
+        {"name": "Rainbow", "kind": "rainbow", "hue": None},
+        {"name": "Green", "kind": "mono", "hue": 120.0},
+        {"name": "Red", "kind": "mono", "hue": 5.0},
+        {"name": "Blue", "kind": "mono", "hue": 215.0},
+        {"name": "Purple", "kind": "mono", "hue": 285.0},
     ]
     for theme in themes:
         if theme["kind"] == "rainbow":
@@ -427,12 +427,12 @@ def _draw_bar(stdscr, row, x, width, max_x, attr):
 def draw_hud(stdscr, hud_row, max_x, game, colors, fps):
     """하단 한 줄에 점수(=높이)/콤보/FPS/조작 힌트를 표시한다."""
     ui_attr = curses.color_pair(colors.get_pair(UI_FG)) | curses.A_BOLD
-    parts = [f" 점수:{game.score}"]
+    parts = [f" SCORE:{game.score}"]
     if game.combo > 1:
-        parts.append(f"콤보 x{game.combo}")
+        parts.append(f"COMBO x{game.combo}")
     if fps is not None:
         parts.append(f"{fps:.0f}FPS")
-    parts.append("[SPACE:드롭] [/:테마]")
+    parts.append("[SPACE:DROP] [/:THEME]")
     line = " | ".join(parts)
     try:
         stdscr.addstr(hud_row, 0, " " * max(0, max_x - 1))
@@ -446,8 +446,8 @@ def _draw_gameover(stdscr, max_y, max_x, game, colors):
     ui_attr = curses.color_pair(colors.get_pair(UI_FG)) | curses.A_BOLD
     lines = [
         "GAME OVER",
-        f"최종 점수: {game.score}",
-        "r : 재시작    ESC : 종료",
+        f"FINAL SCORE: {game.score}",
+        "r : RESTART    ESC : QUIT",
     ]
     top = max(0, max_y // 2 - len(lines) // 2)
     for i, text in enumerate(lines):
@@ -476,7 +476,7 @@ def draw_theme_picker(stdscr, colors, picker_cursor):
 
     ui_attr = curses.color_pair(colors.get_pair(UI_FG)) | curses.A_BOLD
     try:
-        stdscr.addstr(top, left, "테마 선택"[:box_w], ui_attr)
+        stdscr.addstr(top, left, "SELECT THEME"[:box_w], ui_attr)
     except curses.error:
         pass
 
@@ -550,7 +550,7 @@ def _wait_for_bigger_terminal(stdscr):
         if not _too_small(max_y, max_x):
             return
         stdscr.erase()
-        msg = f"터미널을 더 크게 해주세요 (최소 {MIN_TERM_COLS}x{MIN_TERM_ROWS}, 현재 {max_x}x{max_y})"
+        msg = f"Terminal too small. Please resize (min {MIN_TERM_COLS}x{MIN_TERM_ROWS}, now {max_x}x{max_y})"
         try:
             stdscr.addstr(0, 0, msg[: max(0, max_x - 1)])
         except curses.error:
@@ -687,16 +687,16 @@ def run_selftest():
         game.current = MovingBlock(x=16.0, width=12, direction=1, color_index=1)  # [16, 28)
         # 겹침 = [16, 22) = 6칸 -> 원폭 12보다 좁게 잘려야 한다.
         result = game.drop()
-        assert result is not None, "drop()이 None을 반환함"
-        assert result.outcome == "trim", f"부분 겹침인데 outcome={result.outcome}"
-        assert result.new_width == 6, f"새 폭이 겹친 폭(6)이 아님: {result.new_width}"
-        assert result.new_width < 12, "새 폭이 원폭보다 줄어들지 않음"
-        assert game.layers[-1].width == 6, f"타워에 쌓인 층 폭이 6이 아님: {game.layers[-1].width}"
-        assert not game.game_over, "부분 겹침인데 게임오버로 판정됨"
-        results.append("PASS: 부분 겹침 -> 새 폭 = 겹친 폭(원폭보다 축소)")
+        assert result is not None, "drop() returned None"
+        assert result.outcome == "trim", f"partial overlap but outcome={result.outcome}"
+        assert result.new_width == 6, f"new width is not the overlap width (6): {result.new_width}"
+        assert result.new_width < 12, "new width did not shrink below original width"
+        assert game.layers[-1].width == 6, f"stacked layer width is not 6: {game.layers[-1].width}"
+        assert not game.game_over, "partial overlap but judged as game over"
+        results.append("PASS: partial overlap -> new width = overlap width (narrower than before)")
     except AssertionError as e:
         ok = False
-        results.append(f"FAIL: 부분 겹침 축소 - {e}")
+        results.append(f"FAIL: partial overlap trim - {e}")
 
     # 2) 완전히 빗나가게(overlap<=0) 드롭하면 게임오버.
     try:
@@ -705,14 +705,14 @@ def run_selftest():
         game.current = MovingBlock(x=30.0, width=8, direction=1, color_index=1)  # [30, 38)
         # overlap = max(10,30)=30 ~ min(22,38)=22 -> 폭 -8 (<=0) -> 완전히 빗나감.
         result = game.drop()
-        assert result is not None, "drop()이 None을 반환함"
-        assert result.outcome == "gameover", f"완전히 빗나갔는데 outcome={result.outcome}"
-        assert game.game_over, "완전히 빗나갔는데 game_over가 True가 아님"
-        assert game.current is None, "게임오버 후에도 current가 남아있음"
-        results.append("PASS: 완전히 빗나감(overlap<=0) -> 게임오버")
+        assert result is not None, "drop() returned None"
+        assert result.outcome == "gameover", f"complete miss but outcome={result.outcome}"
+        assert game.game_over, "complete miss but game_over is not True"
+        assert game.current is None, "current still set after game over"
+        results.append("PASS: complete miss (overlap<=0) -> game over")
     except AssertionError as e:
         ok = False
-        results.append(f"FAIL: 완전 미스 게임오버 - {e}")
+        results.append(f"FAIL: complete miss game over - {e}")
 
     # 3) 완벽 정렬로 드롭하면 폭이 유지(+보너스로 회복)되고 콤보가 증가하는지.
     try:
@@ -722,16 +722,16 @@ def run_selftest():
         game.layers[-1] = Layer(x=16, width=8, color_index=0)     # top: [16, 24)
         game.current = MovingBlock(x=16.0, width=8, direction=1, color_index=1)  # 정확히 일치
         result = game.drop()
-        assert result is not None, "drop()이 None을 반환함"
-        assert result.outcome == "perfect", f"완벽 정렬인데 outcome={result.outcome}"
-        assert result.new_width >= 8, f"완벽 정렬인데 폭이 유지/회복되지 않음: {result.new_width}"
-        assert result.new_width == 9, f"보너스 회복량이 예상과 다름(9 기대): {result.new_width}"
-        assert result.combo == 1, f"콤보가 증가하지 않음: {result.combo}"
-        assert not game.game_over, "완벽 정렬인데 게임오버로 판정됨"
-        results.append("PASS: 완벽 정렬 -> 폭 유지 + 회복 보너스 + 콤보 증가")
+        assert result is not None, "drop() returned None"
+        assert result.outcome == "perfect", f"perfect alignment but outcome={result.outcome}"
+        assert result.new_width >= 8, f"perfect alignment but width not maintained/recovered: {result.new_width}"
+        assert result.new_width == 9, f"bonus recovery amount differs from expected (9): {result.new_width}"
+        assert result.combo == 1, f"combo did not increase: {result.combo}"
+        assert not game.game_over, "perfect alignment but judged as game over"
+        results.append("PASS: perfect alignment -> width maintained + recovery bonus + combo increase")
     except AssertionError as e:
         ok = False
-        results.append(f"FAIL: 완벽 정렬 - {e}")
+        results.append(f"FAIL: perfect alignment - {e}")
 
     # 4) N번 정상적으로 스택하면 점수 = N, 예외 없이 실행되는지.
     try:
@@ -743,19 +743,19 @@ def run_selftest():
             # "정상 스택"(빗나가지 않음)을 보장한다.
             game.current.x = float(top.x)
             result = game.drop()
-            assert result is not None, f"{i}번째 drop()이 None을 반환함"
+            assert result is not None, f"drop() #{i} returned None"
             assert result.outcome in ("perfect", "trim"), (
-                f"{i}번째 드롭이 게임오버로 처리됨: {result.outcome}"
+                f"drop #{i} was treated as game over: {result.outcome}"
             )
-            assert not game.game_over, f"{i}번째 드롭 후 게임오버 상태가 됨"
-        assert game.score == n, f"점수({game.score})가 N({n})과 다름"
-        results.append(f"PASS: {n}번 정상 스택 -> 점수={n}, 예외 없이 실행")
+            assert not game.game_over, f"game became over after drop #{i}"
+        assert game.score == n, f"score({game.score}) differs from N({n})"
+        results.append(f"PASS: {n} normal stacks -> score={n}, ran without exception")
     except AssertionError as e:
         ok = False
-        results.append(f"FAIL: N회 정상 스택 - {e}")
+        results.append(f"FAIL: N normal stacks - {e}")
     except Exception as e:  # noqa: BLE001 - self-test는 모든 예외를 포착해 보고해야 함
         ok = False
-        results.append(f"FAIL: N회 정상 스택 - 예외 발생 {type(e).__name__}: {e}")
+        results.append(f"FAIL: N normal stacks - exception occurred {type(e).__name__}: {e}")
 
     for line in results:
         print(line)
@@ -763,7 +763,7 @@ def run_selftest():
     if ok:
         print("SELFTEST PASS")
         return 0
-    print("SELFTEST FAIL: 하나 이상의 검증 실패 (위 FAIL 항목 참고)")
+    print("SELFTEST FAIL: one or more checks failed (see FAIL lines above)")
     return 1
 
 
@@ -771,20 +771,20 @@ def run_selftest():
 # 진입점
 # ============================================================
 
-USAGE = """사용법: stack.py [--selftest | --help]
+USAGE = """Usage: stack.py [--selftest | --help]
 
-Ketchapp "Stack"의 터미널 2D 사이드뷰 클론 (curses 기반).
+A terminal 2D side-view clone of Ketchapp "Stack" (curses based).
 
-옵션:
-  (없음)       게임 실행
-  --selftest   curses 없이 게임 로직(StackGame) 자기테스트만 실행
-  --help, -h   이 도움말 출력
+Options:
+  (none)       Run the game
+  --selftest   Run headless self-test of the game logic (StackGame), no curses
+  --help, -h   Show this help
 
-조작 요약:
-  SPACE (또는 아무 키)   현재 블록 드롭
-  /                       테마(색감) 선택 메뉴 열기/닫기
-  ESC                종료
-  r                       게임오버 후 재시작
+Controls:
+  SPACE (or any key)   Drop the current block
+  /                    Open/close the theme picker
+  ESC                  Quit
+  r                    Restart after game over
 """
 
 
