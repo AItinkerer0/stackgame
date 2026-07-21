@@ -7,7 +7,7 @@ Ketchapp의 모바일 게임 "Stack"을 터미널에서 즐기는 2D 사이드�
 따로 설치할 것이 없다. Python 3만 있으면 되고 pip으로 받을 패키지는 하나도 없다.
 
 ```bash
-git clone https://github.com/AItinkerer0/stackgame.git
+git clone https://github.com/tinkerer0/stackgame.git
 cd stackgame
 python3 stack.py
 ```
