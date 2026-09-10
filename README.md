@@ -1,5 +1,9 @@
 # stackgame
 
+[포트폴리오](https://github.com/tinkerer0/tinkerer0) · [게임 목록](https://github.com/tinkerer0/tinkerer0/blob/main/docs/GAMES.md)
+
+**분류:** 터미널 게임 · **상태:** 공개 프로토타입
+
 Ketchapp의 모바일 게임 "Stack"을 터미널에서 즐기는 2D 사이드뷰 클론이다. 타워 꼭대기 위에서 좌우로 슬라이드하는 블록을 드롭해 쌓아 올리고, 겹치는 폭만큼만 남기며 얼마나 높이 쌓는지 겨루는 단순한 규칙을 curses TUI로 그대로 옮겼다.
 
 ## 설치
