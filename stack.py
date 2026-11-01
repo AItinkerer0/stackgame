@@ -656,8 +656,9 @@ def run_game(stdscr):
             # 멈춘다(스펙: 고르는 사이 블록이 흘러가거나 드롭되지 않게).
             game.step(dt)
 
-        elapsed_for_fps = time.perf_counter() - frame_start
-        frame_times.append(elapsed_for_fps)
+        # FPS는 직전 프레임 시작부터 이번 프레임 시작까지의 실제 간격
+        # (그리기·대기 포함)으로 잰다. 계산에 걸린 시간만 재면 수만 FPS가 나온다.
+        frame_times.append(dt)
         if len(frame_times) > 20:
             frame_times.pop(0)
         avg = sum(frame_times) / len(frame_times) if frame_times else frame_duration
