@@ -1,6 +1,6 @@
 # stackgame
 
-**좌우로 움직이는 블록을 떨어뜨려 탑을 쌓는 터미널 게임.** Ketchapp의 모바일 게임 "Stack"을 터미널로 옮겼습니다.
+**좌우로 움직이는 블록을 떨어뜨려 탑을 쌓는 터미널 게임.**
 
 ```sh
 git clone https://github.com/tinkerer0/stackgame.git

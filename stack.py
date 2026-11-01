@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""터미널 Stack(Ketchapp "Stack") 클론 - 2D 사이드뷰 MVP.
+"""터미널 블록 쌓기 게임 - 2D 사이드뷰.
 
 폭 W의 블록이 타워 꼭대기 위에서 좌우로 슬라이드하다가 SPACE(또는 아무 키)로
 드롭하면, 바로 아래 블록과의 가로 겹침(overlap)만큼 잘려 새 층이 된다.
@@ -774,7 +774,7 @@ def run_selftest():
 
 USAGE = """Usage: stack.py [--selftest | --help]
 
-A terminal 2D side-view clone of Ketchapp "Stack" (curses based).
+A terminal 2D side-view block stacking game (curses based).
 
 Options:
   (none)       Run the game
